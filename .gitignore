@@ -1,0 +1,21 @@
+# system
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
+*.swp
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# node (not needed now, for possible future tooling)
+node_modules/
+
+# temporary output
+*.log
+screenshots/

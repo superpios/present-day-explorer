@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Present-Day Explorer: an interactive prototype linking high-redshift cosmic objects, as we observe them in the past, to their inferred state today.">
+  <title>Present-Day Explorer</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b1026'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffd166'/%3E%3Ccircle cx='26' cy='8' r='2' fill='%237cc7ff'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#detail">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div>
+        <p class="eyebrow">Prototype · Planck 2018 cosmology</p>
+        <h1>Present-Day Explorer</h1>
+        <p class="tagline">From distant cosmic objects, as we see them in the past, to their most likely state <strong>today</strong>.</p>
+      </div>
+      <nav class="view-switch" aria-label="Main views">
+        <button id="view-explorer" class="view-btn" aria-pressed="true">Explorer</button>
+        <button id="view-map" class="view-btn" aria-pressed="false">Map</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap layout" id="explorer-view">
+    <nav class="catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Catalog</h2>
+      <p class="muted small">Pick an object. Sorted by increasing redshift.</p>
+      <ul id="object-list" class="object-list" role="list"></ul>
+    </nav>
+
+    <section id="detail" class="detail" aria-live="polite" aria-labelledby="obj-name">
+      <div class="obj-head">
+        <h2 id="obj-name"></h2>
+        <p id="obj-type" class="obj-type"></p>
+        <p id="obj-summary" class="obj-summary"></p>
+      </div>
+
+      <div class="visuals">
+        <figure class="card">
+          <figcaption>Cosmic timeline</figcaption>
+          <svg id="timeline" viewBox="0 0 600 120" role="img" aria-labelledby="timeline-desc"></svg>
+          <p id="timeline-desc" class="sr-only"></p>
+        </figure>
+        <figure class="card">
+          <figcaption>Distances compared (today)</figcaption>
+          <svg id="distbars" viewBox="0 0 600 130" role="img" aria-labelledby="distbars-desc"></svg>
+          <p id="distbars-desc" class="sr-only"></p>
+        </figure>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Object views">
+        <button role="tab" id="tab-past" aria-controls="panel-past" aria-selected="true" tabindex="0">How we see it (past)</button>
+        <button role="tab" id="tab-today" aria-controls="panel-today" aria-selected="false" tabindex="-1">Where it is today</button>
+        <button role="tab" id="tab-present" aria-controls="panel-present" aria-selected="false" tabindex="-1">What it might be like today</button>
+      </div>
+
+      <section role="tabpanel" id="panel-past" aria-labelledby="tab-past" class="panel"></section>
+      <section role="tabpanel" id="panel-today" aria-labelledby="tab-today" class="panel" hidden></section>
+      <section role="tabpanel" id="panel-present" aria-labelledby="tab-present" class="panel" hidden></section>
+    </section>
+  </main>
+
+  <section class="wrap map-view" id="map-view" hidden aria-labelledby="map-title">
+    <div class="map-head">
+      <div>
+        <h2 id="map-title">Map</h2>
+        <p class="muted small">Where the catalog objects are on the sky, and how far away they are.</p>
+      </div>
+      <div class="tabs map-tabs" role="tablist" aria-label="Map views">
+        <button role="tab" id="maptab-sky" aria-controls="mappanel-sky" aria-selected="true" tabindex="0">All-sky map</button>
+        <button role="tab" id="maptab-distance" aria-controls="mappanel-distance" aria-selected="false" tabindex="-1">Distance view</button>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="mappanel-sky" aria-labelledby="maptab-sky" class="card map-panel">
+      <div class="map-controls">
+        <label><input type="checkbox" id="sky-grid" checked> Coordinate grid</label>
+        <label><input type="checkbox" id="sky-galactic" checked> Milky Way plane</label>
+      </div>
+      <div class="map-layout">
+        <div class="map-canvas-wrap">
+          <svg id="skymap" viewBox="0 0 900 470" role="group" aria-labelledby="skymap-desc"></svg>
+          <p id="skymap-desc" class="sr-only">All-sky map in the Mollweide projection, equatorial coordinates (J2000). Each marker is a catalog object; select it to see details.</p>
+          <div id="sky-tip" class="map-tip" role="status" hidden></div>
+        </div>
+        <aside id="sky-info" class="map-info" aria-live="polite"></aside>
+      </div>
+      <p class="muted small">Mollweide projection, equatorial (J2000). Right ascension increases to the left, as is customary for sky maps. Marker colour shows redshift. Positions come from the discovery papers, SIMBAD or the STScI target list (see each object's details).</p>
+    </div>
+
+    <div role="tabpanel" id="mappanel-distance" aria-labelledby="maptab-distance" class="card map-panel" hidden>
+      <div class="map-controls distance-controls">
+        <label for="epoch-slider" class="slider-label">Cosmic epoch: <output id="epoch-label" for="epoch-slider"></output></label>
+        <input type="range" id="epoch-slider" min="0" max="1000" value="1000" step="1" aria-describedby="epoch-help">
+        <button id="epoch-play" class="small-btn" type="button">▶ Play expansion</button>
+        <div class="seg" role="group" aria-label="Jump to epoch">
+          <button id="epoch-emission" class="small-btn" type="button">When the light left</button>
+          <button id="epoch-today" class="small-btn" type="button">Today</button>
+        </div>
+        <label><input type="checkbox" id="dist-light" checked> Show light-travel distance markers</label>
+      </div>
+      <p id="epoch-help" class="muted small">Move the slider from the moment the light left each object to today. Each object moves outward from its proper distance at emission, D_C/(1+z), to its comoving distance today, D_C. The angle is the object's right ascension.</p>
+      <div class="map-layout">
+        <div class="map-canvas-wrap">
+          <svg id="distmap" viewBox="0 0 760 760" role="group" aria-labelledby="distmap-desc"></svg>
+          <p id="distmap-desc" class="sr-only">Radial distance plot centred on the Milky Way. Each object is placed at an angle equal to its right ascension and at a radius that interpolates between its proper distance when the light left and its comoving distance today.</p>
+          <div id="dist-tip" class="map-tip" role="status" hidden></div>
+        </div>
+        <aside id="dist-info" class="map-info" aria-live="polite"></aside>
+      </div>
+      <div class="table-scroll">
+        <table id="dist-table">
+          <thead>
+            <tr>
+              <th scope="col">Object</th>
+              <th scope="col">z</th>
+              <th scope="col">Proper distance at emission (Gly)</th>
+              <th scope="col">Light-travel distance (Gly)</th>
+              <th scope="col">Comoving distance today (Gly)</th>
+              <th scope="col">Shown at this epoch (Gly)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap card overview" aria-labelledby="overview-title">
+    <h2 id="overview-title">All objects at a glance</h2>
+    <div class="table-scroll">
+      <table id="overview-table">
+        <thead>
+          <tr>
+            <th scope="col">Object</th>
+            <th scope="col">z</th>
+            <th scope="col">Type</th>
+            <th scope="col">Lookback time (billion years)</th>
+            <th scope="col">Comoving distance today (billion ly)</th>
+            <th scope="col">Main prediction at z = 0</th>
+            <th scope="col">Confidence</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap card notes" aria-labelledby="notes-title">
+    <h2 id="notes-title">Notes on uncertainties</h2>
+    <div class="notes-grid">
+      <article>
+        <h3>Cosmological parameters</h3>
+        <p>Lookback times and distances depend on H₀ and Ωₘ. We use Planck 2018 (H₀ = 67.66 km/s/Mpc, Ωₘ = 0.3111). With other plausible values (for example H₀ ≈ 73 km/s/Mpc from local measurements) distances change by a few percent. The calculation is checked against <em>astropy</em> with differences below 1%.</p>
+      </article>
+      <article>
+        <h3>Redshift: spectroscopic or photometric</h3>
+        <p>All catalog objects have spectroscopic redshifts, but even those can be revised with better data: GN-z11 went from z ≈ 11.09 (HST, 2016) to z = 10.603 (JWST, 2023), and JADES-GS-z14-0 from z = 14.32 (NIRSpec) to z = 14.1793 (ALMA). Photometric redshifts have much larger uncertainties.</p>
+      </article>
+      <article>
+        <h3>Gravitational lensing</h3>
+        <p>MG B2016+112, UHZ1 and SPT0311-58 (and, mildly, JADES-GS-z14-0) are magnified by a lens. Magnification helps reveal tiny details, but intrinsic masses and luminosities depend on the lens model and on the adopted magnification factor.</p>
+      </article>
+      <article>
+        <h3>We cannot observe the present</h3>
+        <p>Light travels at a finite speed: we only see the past of every object. The "today" state at the object's location lies outside our past light cone and can never be observed directly. The predictions are therefore <strong>inferences</strong>, not measurements.</p>
+      </article>
+      <article>
+        <h3>Dependence on simulations and models</h3>
+        <p>Descendant predictions rely on simulations (for example Millennium) and empirical galaxy–halo models (UniverseMachine, Emerge). The link between a high-redshift object and its descendant at z = 0 has large scatter and depends on the model.</p>
+      </article>
+      <article>
+        <h3>Claims still under debate</h3>
+        <p>The dual AGN nature of MG B2016+112 was debated for a long time and is supported by recent (2026) papers. For UHZ1, the X-ray detection that pointed to a very massive AGN was questioned in 2026. Black hole masses from broad lines carry significant systematic uncertainties.</p>
+      </article>
+      <article>
+        <h3>"Prototype estimate"</h3>
+        <p>When a prediction is an order-of-magnitude extrapolation made for this prototype, rather than a published result, it is labelled <span class="badge proto">prototype estimate</span>. The cited sources provide the physical context, not necessarily the stated number.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="wrap site-footer">
+    <p>Present-Day Explorer — prototype. Data and sources: see <code>docs/METHODOLOGY.md</code>, <code>docs/DATA_AUDIT.md</code> and the README.</p>
+  </footer>
+
+  <script src="data/objects.js"></script>
+  <script src="js/cosmology.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/map.js"></script>
+</body>
+</html>
