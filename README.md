@@ -68,6 +68,15 @@ The script runs `js/cosmology.js` with Node.js and compares the results with `as
 - **All-sky map**: Mollweide projection of equatorial coordinates (J2000), right ascension increasing to the left. Optional coordinate grid and Milky Way plane (dashed). Hovering or focusing a marker shows a tooltip; clicking or pressing Enter selects the object and shows its details, with a button to open it in the Explorer. Markers are keyboard-focusable.
 - **Distance view**: top-down radial plot centred on the Milky Way; the angle is the object's right ascension and the radius is a distance. A slider (or the "Play expansion" button) moves each object from its proper distance when the light left, D_C/(1+z), to its comoving distance today, D_C, interpolating the scale factor logarithmically. Light-travel distances are shown as crosses. A table lists all distances. The plot shows distances along the line of sight, not true 3D positions (declination is not used).
 
+## Interface
+
+- **Hero**: "We only ever see the past." with two actions, *Explore Objects* and *Watch the Universe Expand* (opens the distance view and starts the expansion animation). A light animated starfield sits in the background and stays static when the system asks for reduced motion.
+- **Plain-English hooks**: each object has a short hook shown in the catalog and at the top of its card. Hooks are display texts in data/objects.js (hook, todayHeadline, visualType) and add no new measurements.
+- **Then → Today strip**: three cards for each object: when the light left (lookback time and age of the Universe then), the distance then → today with the expansion factor 1 + z, and the likely state today with its confidence and basis.
+- **Share this object**: copies a short text plus the link to the object; *Post on X* opens the X composer with the same text. Open Graph and X Card meta tags point to assets/og-image.png.
+- **Maps**: labels on both maps are placed automatically to avoid overlaps, with thin leader lines when a label is moved away from its marker. The expansion animation runs with requestAnimationFrame and easing, with a live readout of the epoch and progress.
+- **Mobile**: the catalog becomes a horizontal strip of cards, the overview table becomes stacked cards, and the sky map fills the card width.
+
 ## Data sources and methodology
 
 - **Cosmology**: flat ΛCDM with Planck 2018 parameters (H₀ = 67.66 km/s/Mpc, Ωₘ = 0.3111, radiation included). Lookback time, distances, ages and epochs are computed in JavaScript with Gauss-Legendre quadrature. Details in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
@@ -98,6 +107,7 @@ scripts/verify_cosmology.py comparison with astropy
 docs/METHODOLOGY.md         formulas and source notes per object
 docs/DATA_AUDIT.md          independent data audit
 LICENSE                     MIT license
+assets/og-image.png         preview image for link cards (Open Graph / X)
 ```
 
 ## Possible next steps

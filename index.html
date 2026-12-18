@@ -3,21 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Present-Day Explorer: an interactive prototype linking high-redshift cosmic objects, as we observe them in the past, to their inferred state today.">
-  <title>Present-Day Explorer</title>
+  <meta name="description" content="We only ever see the past. Explore 10 famous distant galaxies and quasars as we observe them, where they are today, and what they might have become — with sources and uncertainties.">
+  <meta name="theme-color" content="#060913">
+  <title>Present-Day Explorer — We only ever see the past</title>
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Present-Day Explorer">
+  <meta property="og:title" content="Present-Day Explorer — We only ever see the past">
+  <meta property="og:description" content="Distant galaxies and quasars as we see them, where they are today, and what they might have become. Interactive maps, Planck 2018 cosmology, sources and uncertainties.">
+  <meta property="og:url" content="https://superpios.github.io/present-day-explorer/">
+  <meta property="og:image" content="https://superpios.github.io/present-day-explorer/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Present-Day Explorer: the expansion of the Universe from the moment light left distant objects until today.">
+
+  <!-- X / Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Present-Day Explorer — We only ever see the past">
+  <meta name="twitter:description" content="Distant galaxies and quasars as we see them, where they are today, and what they might have become. Interactive maps, sources and uncertainties.">
+  <meta name="twitter:image" content="https://superpios.github.io/present-day-explorer/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Present-Day Explorer: the expansion of the Universe from the moment light left distant objects until today.">
+
+  <link rel="canonical" href="https://superpios.github.io/present-day-explorer/">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b1026'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffd166'/%3E%3Ccircle cx='26' cy='8' r='2' fill='%237cc7ff'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23060913'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffc857'/%3E%3Ccircle cx='26' cy='8' r='2' fill='%234fd8ff'/%3E%3C/svg%3E">
 </head>
 <body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
   <a class="skip-link" href="#detail">Skip to content</a>
 
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <div>
-        <p class="eyebrow">Prototype · Planck 2018 cosmology</p>
-        <h1>Present-Day Explorer</h1>
-        <p class="tagline">From distant cosmic objects, as we see them in the past, to their most likely state <strong>today</strong>.</p>
-      </div>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#explorer" id="brand-link">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Present-Day <strong>Explorer</strong></span>
+      </a>
       <nav class="view-switch" aria-label="Main views">
         <button id="view-explorer" class="view-btn" aria-pressed="true">Explorer</button>
         <button id="view-map" class="view-btn" aria-pressed="false">Map</button>
@@ -25,37 +46,69 @@
     </div>
   </header>
 
+  <section class="hero wrap" id="hero" aria-labelledby="hero-title">
+    <p class="eyebrow">Interactive prototype · 10 distant objects · Planck 2018 cosmology</p>
+    <h1 id="hero-title">We only ever see <span class="grad-past">the past</span>.</h1>
+    <p class="hero-sub">Light takes billions of years to reach us. Pick a distant galaxy or quasar to see it <span class="t-past">as it was</span>, find out <span class="t-today">where it is today</span>, and discover <span class="t-future">what it might have become</span>.</p>
+    <div class="hero-actions">
+      <button type="button" class="btn btn-primary" id="hero-explore">Explore Objects</button>
+      <button type="button" class="btn btn-ghost" id="hero-expand"><span aria-hidden="true">▶</span> Watch the Universe Expand</button>
+    </div>
+    <ul class="hero-stats" aria-label="Key facts">
+      <li><strong>10</strong><span>famous distant objects</span></li>
+      <li><strong>13.5</strong><span>billion years: the longest lookback time</span></li>
+      <li><strong>33.9</strong><span>billion light-years: farthest away today</span></li>
+    </ul>
+  </section>
+
   <main class="wrap layout" id="explorer-view">
-    <nav class="catalog" aria-labelledby="catalog-title">
-      <h2 id="catalog-title">Catalog</h2>
-      <p class="muted small">Pick an object. Sorted by increasing redshift.</p>
+    <nav class="catalog" id="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-head">
+        <h2 id="catalog-title">Choose an object</h2>
+        <p class="muted small">Sorted from nearest to farthest in time.</p>
+      </div>
       <ul id="object-list" class="object-list" role="list"></ul>
     </nav>
 
     <section id="detail" class="detail" aria-live="polite" aria-labelledby="obj-name">
-      <div class="obj-head">
-        <h2 id="obj-name"></h2>
-        <p id="obj-type" class="obj-type"></p>
+      <header class="obj-hero">
+        <div class="obj-hero-top">
+          <div class="obj-id">
+            <p class="obj-kicker"><span id="obj-z" class="z-pill"></span> <span id="obj-type" class="obj-type"></span></p>
+            <h2 id="obj-name"></h2>
+          </div>
+          <div class="share">
+            <button type="button" class="btn btn-small" id="share-btn" aria-describedby="share-status">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+              Share this object
+            </button>
+            <a class="btn btn-small btn-x" id="share-x" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer">Post on X</a>
+            <span id="share-status" class="share-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <p id="obj-hook" class="obj-hook"></p>
         <p id="obj-summary" class="obj-summary"></p>
-      </div>
+      </header>
+
+      <ol class="journey" id="journey" aria-label="From then to today"></ol>
 
       <div class="visuals">
         <figure class="card">
-          <figcaption>Cosmic timeline</figcaption>
-          <svg id="timeline" viewBox="0 0 600 120" role="img" aria-labelledby="timeline-desc"></svg>
+          <figcaption><span class="cap-title">Cosmic timeline</span><span class="cap-sub">When the light left, on the history of the Universe</span></figcaption>
+          <svg id="timeline" viewBox="0 0 600 130" role="img" aria-labelledby="timeline-desc"></svg>
           <p id="timeline-desc" class="sr-only"></p>
         </figure>
         <figure class="card">
-          <figcaption>Distances compared (today)</figcaption>
+          <figcaption><span class="cap-title">Distances compared (today)</span><span class="cap-sub">Light-travel distance vs. distance today</span></figcaption>
           <svg id="distbars" viewBox="0 0 600 130" role="img" aria-labelledby="distbars-desc"></svg>
           <p id="distbars-desc" class="sr-only"></p>
         </figure>
       </div>
 
       <div class="tabs" role="tablist" aria-label="Object views">
-        <button role="tab" id="tab-past" aria-controls="panel-past" aria-selected="true" tabindex="0">How we see it (past)</button>
-        <button role="tab" id="tab-today" aria-controls="panel-today" aria-selected="false" tabindex="-1">Where it is today</button>
-        <button role="tab" id="tab-present" aria-controls="panel-present" aria-selected="false" tabindex="-1">What it might be like today</button>
+        <button role="tab" id="tab-past" aria-controls="panel-past" aria-selected="true" tabindex="0"><span class="tab-dot dot-past" aria-hidden="true"></span>How we see it <small>(past)</small></button>
+        <button role="tab" id="tab-today" aria-controls="panel-today" aria-selected="false" tabindex="-1"><span class="tab-dot dot-today" aria-hidden="true"></span>Where it is <small>today</small></button>
+        <button role="tab" id="tab-present" aria-controls="panel-present" aria-selected="false" tabindex="-1"><span class="tab-dot dot-future" aria-hidden="true"></span>What it might be like <small>today</small></button>
       </div>
 
       <section role="tabpanel" id="panel-past" aria-labelledby="tab-past" class="panel"></section>
@@ -67,12 +120,13 @@
   <section class="wrap map-view" id="map-view" hidden aria-labelledby="map-title">
     <div class="map-head">
       <div>
-        <h2 id="map-title">Map</h2>
-        <p class="muted small">Where the catalog objects are on the sky, and how far away they are.</p>
+        <p class="eyebrow">Interactive maps</p>
+        <h2 id="map-title">See the whole catalog at once</h2>
+        <p class="muted">Where the objects are on the sky, and how the expanding Universe carried them away.</p>
       </div>
       <div class="tabs map-tabs" role="tablist" aria-label="Map views">
         <button role="tab" id="maptab-sky" aria-controls="mappanel-sky" aria-selected="true" tabindex="0">All-sky map</button>
-        <button role="tab" id="maptab-distance" aria-controls="mappanel-distance" aria-selected="false" tabindex="-1">Distance view</button>
+        <button role="tab" id="maptab-distance" aria-controls="mappanel-distance" aria-selected="false" tabindex="-1">Distance &amp; expansion</button>
       </div>
     </div>
 
@@ -93,54 +147,83 @@
     </div>
 
     <div role="tabpanel" id="mappanel-distance" aria-labelledby="maptab-distance" class="card map-panel" hidden>
+      <div class="epoch-hud" aria-live="off">
+        <div class="hud-item hud-then">
+          <span class="hud-label">Cosmic epoch</span>
+          <strong id="hud-epoch" class="hud-value">Today</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Expansion since the light left</span>
+          <strong id="hud-progress" class="hud-value">100%</strong>
+        </div>
+        <div class="hud-item hud-today">
+          <span class="hud-label">Size of the Universe vs today</span>
+          <strong id="hud-scale" class="hud-value">1.00×</strong>
+        </div>
+      </div>
+
       <div class="map-controls distance-controls">
-        <label for="epoch-slider" class="slider-label">Cosmic epoch: <output id="epoch-label" for="epoch-slider"></output></label>
-        <input type="range" id="epoch-slider" min="0" max="1000" value="1000" step="1" aria-describedby="epoch-help">
-        <button id="epoch-play" class="small-btn" type="button">▶ Play expansion</button>
+        <button id="epoch-play" class="btn btn-primary btn-play" type="button">▶ Play expansion</button>
+        <div class="slider-wrap">
+          <label for="epoch-slider" class="slider-label">Cosmic epoch: <output id="epoch-label" for="epoch-slider"></output></label>
+          <input type="range" id="epoch-slider" min="0" max="1000" value="1000" step="1" aria-describedby="epoch-help">
+        </div>
         <div class="seg" role="group" aria-label="Jump to epoch">
           <button id="epoch-emission" class="small-btn" type="button">When the light left</button>
           <button id="epoch-today" class="small-btn" type="button">Today</button>
         </div>
-        <label><input type="checkbox" id="dist-light" checked> Show light-travel distance markers</label>
+        <label class="check-inline"><input type="checkbox" id="dist-light" checked> Light-travel distance</label>
       </div>
-      <p id="epoch-help" class="muted small">Move the slider from the moment the light left each object to today. Each object moves outward from its proper distance at emission, D_C/(1+z), to its comoving distance today, D_C. The angle is the object's right ascension.</p>
+      <p id="epoch-help" class="muted small">Move from the moment the light left each object to today. Each object moves outward from its proper distance at emission, D_C/(1+z), to its comoving distance today, D_C. The angle is the object's right ascension. Distances are drawn along the line of sight, so the plot shows distance, not the true 3D position.</p>
+
       <div class="map-layout">
         <div class="map-canvas-wrap">
-          <svg id="distmap" viewBox="0 0 760 760" role="group" aria-labelledby="distmap-desc"></svg>
+          <svg id="distmap" viewBox="0 0 1000 820" role="group" aria-labelledby="distmap-desc"></svg>
           <p id="distmap-desc" class="sr-only">Radial distance plot centred on the Milky Way. Each object is placed at an angle equal to its right ascension and at a radius that interpolates between its proper distance when the light left and its comoving distance today.</p>
           <div id="dist-tip" class="map-tip" role="status" hidden></div>
+          <ul class="legend legend-inline small" aria-label="Legend">
+            <li><span class="lg-dot" style="background:#ffb067"></span> position when the light left</li>
+            <li><span class="lg-ring"></span> position today (comoving)</li>
+            <li><span class="lg-cross">✕</span> light-travel distance</li>
+          </ul>
         </div>
         <aside id="dist-info" class="map-info" aria-live="polite"></aside>
       </div>
-      <div class="table-scroll">
-        <table id="dist-table">
-          <thead>
-            <tr>
-              <th scope="col">Object</th>
-              <th scope="col">z</th>
-              <th scope="col">Proper distance at emission (Gly)</th>
-              <th scope="col">Light-travel distance (Gly)</th>
-              <th scope="col">Comoving distance today (Gly)</th>
-              <th scope="col">Shown at this epoch (Gly)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
+
+      <details class="dist-details">
+        <summary>Distances for every object (table)</summary>
+        <div class="table-scroll">
+          <table id="dist-table">
+            <thead>
+              <tr>
+                <th scope="col">Object</th>
+                <th scope="col">z</th>
+                <th scope="col">Proper distance at emission (Gly)</th>
+                <th scope="col">Light-travel distance (Gly)</th>
+                <th scope="col">Comoving distance today (Gly)</th>
+                <th scope="col">Shown at this epoch (Gly)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <ul id="dist-cards" class="mini-cards" aria-label="Distances for every object"></ul>
+      </details>
     </div>
   </section>
 
   <section class="wrap card overview" aria-labelledby="overview-title">
     <h2 id="overview-title">All objects at a glance</h2>
-    <div class="table-scroll">
+    <p class="muted small">Tap an object to open it. On desktop, click a column header to sort.</p>
+    <div class="table-scroll overview-table-wrap">
       <table id="overview-table">
         <thead>
           <tr>
-            <th scope="col">Object</th>
-            <th scope="col">z</th>
+            <th scope="col"><button type="button" class="sort-btn" data-sort="name">Object</button></th>
+            <th scope="col"><button type="button" class="sort-btn" data-sort="z">z</button></th>
             <th scope="col">Type</th>
-            <th scope="col">Lookback time (billion years)</th>
-            <th scope="col">Comoving distance today (billion ly)</th>
+            <th scope="col"><button type="button" class="sort-btn" data-sort="lookback">Lookback time (billion years)</button></th>
+            <th scope="col"><button type="button" class="sort-btn" data-sort="comoving">Comoving distance today (billion ly)</button></th>
             <th scope="col">Main prediction at z = 0</th>
             <th scope="col">Confidence</th>
           </tr>
@@ -148,6 +231,7 @@
         <tbody></tbody>
       </table>
     </div>
+    <ul id="overview-cards" class="overview-cards" aria-label="All objects at a glance"></ul>
   </section>
 
   <section class="wrap card notes" aria-labelledby="notes-title">
@@ -183,6 +267,7 @@
       </article>
     </div>
   </section>
+
 
   <footer class="wrap site-footer">
     <p>Present-Day Explorer — prototype. Data and sources: see <code>docs/METHODOLOGY.md</code>, <code>docs/DATA_AUDIT.md</code> and the README.</p>
